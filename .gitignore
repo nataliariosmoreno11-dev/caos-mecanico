@@ -1,0 +1,24 @@
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Configuración local de editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Registros y archivos temporales
+*.log
+tmp/
+temp/
+
+# Dependencias y salidas de compilación futuras
+node_modules/
+dist/
+coverage/
+
+# Variables y secretos locales
+.env
+.env.*
+!.env.example
