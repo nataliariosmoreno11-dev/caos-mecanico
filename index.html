@@ -23,9 +23,10 @@
     </header>
 
     <section class="level-strip" aria-label="Progreso de niveles">
-      <span id="levelLabel">Nivel 1 de 3</span>
+      <span id="levelLabel">Nivel 1 de 10</span>
       <div class="level-dots" id="levelDots"></div>
     </section>
+    <nav class="level-picker" id="levelPicker" aria-label="Selector de niveles"></nav>
 
     <section class="board-wrap">
       <div class="board" id="board" role="application" aria-label="Tablero de Caos Mecánico">
@@ -47,6 +48,7 @@
         <div class="hint" id="hint" role="status" aria-live="polite">Toca un tornillo que no esté cubierto</div>
         <div class="confetti" id="confetti" aria-hidden="true"></div>
       </div>
+      <section class="tool-trays" id="toolTrays" aria-label="Cajas para tornillos"></section>
     </section>
 
     <p class="help"><span class="mouse-icon">☝</span> Retira los tornillos visibles. Si una pieza queda libre, ¡caerá!</p>
@@ -63,6 +65,15 @@
       </div>
       <button class="primary-btn" id="nextBtn" type="button">Siguiente nivel <span>➜</span></button>
       <button class="secondary-btn" id="replayBtn" type="button">Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <div class="modal" id="stuckModal" hidden>
+    <div class="modal-card stuck-card" role="dialog" aria-modal="true" aria-labelledby="stuckTitle">
+      <div class="trophy">🧰</div>
+      <h2 id="stuckTitle">Sin movimientos</h2>
+      <p>Las cajas disponibles no pueden recibir más tornillos. Reinicia e intenta otro orden.</p>
+      <button class="primary-btn" id="stuckRestartBtn" type="button">Reiniciar nivel <span>↻</span></button>
     </div>
   </div>
 
