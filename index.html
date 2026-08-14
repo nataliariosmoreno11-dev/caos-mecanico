@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6c86f">
   <title>Caos Mecánico</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=natalia-experto-2">
 </head>
 <body>
   <main class="game-shell">
@@ -22,11 +22,10 @@
       </div>
     </header>
 
-    <section class="level-strip" aria-label="Progreso de niveles">
-      <span id="levelLabel">Nivel 1 de 10</span>
-      <div class="level-dots" id="levelDots"></div>
+    <section class="level-strip" aria-label="Nivel actual">
+      <span id="levelLabel">Desafío experto · Nivel único</span>
+      <div class="difficulty" aria-label="Dificultad máxima">★★★★★</div>
     </section>
-    <nav class="level-picker" id="levelPicker" aria-label="Selector de niveles"></nav>
 
     <section class="board-wrap">
       <div class="board" id="board" role="application" aria-label="Tablero de Caos Mecánico">
@@ -51,7 +50,14 @@
       <section class="tool-trays" id="toolTrays" aria-label="Cajas para tornillos"></section>
     </section>
 
-    <p class="help"><span class="mouse-icon">☝</span> Retira los tornillos visibles. Si una pieza queda libre, ¡caerá!</p>
+    <section class="powers" aria-label="Poderes disponibles">
+      <button class="power-btn" data-power="hammer" type="button"><span class="power-icon">🔨</span><span><strong>Martillo</strong><small>Quita uno bloqueado</small></span><b id="hammerCount">1</b></button>
+      <button class="power-btn" data-power="space" type="button"><span class="power-icon">🧰</span><span><strong>Espacio extra</strong><small>Añade una caja</small></span><b id="spaceCount">1</b></button>
+      <button class="power-btn" data-power="magnet" type="button"><span class="power-icon">🧲</span><span><strong>Imán</strong><small>Reúne un trío</small></span><b id="magnetCount">1</b></button>
+      <button class="power-btn" data-power="undo" type="button"><span class="power-icon">↶</span><span><strong>Deshacer</strong><small>Revierte un movimiento</small></span><b id="undoCount">3</b></button>
+    </section>
+
+    <p class="help"><span class="mouse-icon">☝</span> Completa tríos del mismo color sin bloquear las cajas.</p>
   </main>
 
   <div class="modal" id="winModal" hidden>
@@ -63,20 +69,19 @@
         <div><strong id="finalMoves">0</strong><span>movimientos</span></div>
         <div><strong id="finalTime">00:00</strong><span>tiempo</span></div>
       </div>
-      <button class="primary-btn" id="nextBtn" type="button">Siguiente nivel <span>➜</span></button>
-      <button class="secondary-btn" id="replayBtn" type="button">Jugar de nuevo</button>
+      <button class="primary-btn" id="replayBtn" type="button">Jugar de nuevo <span>↻</span></button>
     </div>
   </div>
 
   <div class="modal" id="stuckModal" hidden>
     <div class="modal-card stuck-card" role="dialog" aria-modal="true" aria-labelledby="stuckTitle">
       <div class="trophy">🧰</div>
-      <h2 id="stuckTitle">Sin movimientos</h2>
-      <p>Las cajas disponibles no pueden recibir más tornillos. Reinicia e intenta otro orden.</p>
+      <h2 id="stuckTitle">¡Sin movimientos!</h2>
+      <p>Las cajas quedaron ocupadas por grupos incompletos. Usa otra estrategia para formar tríos.</p>
       <button class="primary-btn" id="stuckRestartBtn" type="button">Reiniciar nivel <span>↻</span></button>
     </div>
   </div>
 
-  <script src="game.js"></script>
+  <script src="game.js?v=natalia-experto-2"></script>
 </body>
 </html>
