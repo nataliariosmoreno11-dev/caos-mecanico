@@ -12,6 +12,17 @@
   // capacity define los espacios por caja. Al ocupar el último, la caja se vacía.
   const levels = [
     {
+      tutorial:true, capacity:2, boxColors:["blue"],
+      pieces:[
+        {id:"base",shape:"pill",x:175,y:405,w:410,h:105,r:28,color:"orange",screws:["a"]},
+        {id:"top",shape:"pill",x:260,y:155,w:240,h:155,r:30,color:"blue",screws:["b"]}
+      ],
+      screws:[
+        {id:"a",x:380,y:458,color:"blue",coveredBy:"top"},
+        {id:"b",x:380,y:232,color:"blue"}
+      ]
+    },
+    {
       capacity:4, boxColors:["blue","red"],
       pieces:[
         {id:"base",shape:"pill",x:155,y:395,w:450,h:120,r:28,color:"orange",screws:["a","b"]},
@@ -102,7 +113,9 @@
 
   const $=s=>document.querySelector(s);
   const piecesLayer=$("#piecesLayer"), screwsLayer=$("#screwsLayer"), traysEl=$("#toolTrays"), pickerEl=$("#levelPicker");
-  const progressKey="caosMecanicoHighestLevel";
+  // Una clave nueva evita interpretar el progreso anterior (sin tutorial) como
+  // si el jugador ya hubiera superado esta introducción.
+  const progressKey="caosMecanicoHighestLevelV2";
   let highestUnlocked=readProgress();
   let levelIndex=0,moves=0,elapsed=0,timerId=null,started=false,busy=false,soundOn=true,audioCtx=null,runId=0;
   let removed=new Set(),fallen=new Set(),boxCounts={};
@@ -154,8 +167,9 @@
     clearInterval(timerId);timerId=null;document.querySelectorAll(".flying-screw").forEach(el=>el.remove());
     const level=levels[index];boxCounts=Object.fromEntries(level.boxColors.map(c=>[c,0]));
     piecesLayer.replaceChildren(...level.pieces.map(makePiece));screwsLayer.replaceChildren(...level.screws.map(makeScrew));renderTrays(level);
-    $("#moves").textContent="0";$("#timer").textContent="00:00";$("#levelLabel").textContent=`Nivel ${index+1} de ${levels.length}`;
+    $("#moves").textContent="0";$("#timer").textContent="00:00";$("#levelLabel").textContent=index===0?"Tutorial · aprende jugando":`Nivel ${index} de ${levels.length-1}`;
     $("#winModal").hidden=true;$("#stuckModal").hidden=true;$("#winModal .modal-card").classList.remove("final-card");renderProgress();showHint("Lleva cada tornillo a su caja de color",1500);
+    updateTutorial();
   }
 
   function startTimer(){if(started)return;started=true;timerId=setInterval(()=>{elapsed++;$("#timer").textContent=formatTime(elapsed);},1000);}
@@ -186,19 +200,20 @@
       const tray=traysEl.querySelector(`[data-color="${color}"]`);tray.classList.add("completing");beep("box");await wait(700);
       if(session!==runId)return;boxCounts[color]=0;updateTray(color);tray.classList.remove("completing");showHint(`¡Caja ${palette[color].name.toLowerCase()} completada!`,900);
     }
+    updateTutorial();
   }
 
   function dropPiece(piece){
     fallen.add(piece.id);const el=piecesLayer.querySelector(`[data-id="${piece.id}"]`);if(el){el.classList.add("falling");setTimeout(()=>el.remove(),850);}
-    levels[levelIndex].screws.filter(s=>s.coveredBy===piece.id&&!removed.has(s.id)).forEach(s=>{const screw=screwsLayer.querySelector(`[data-id="${s.id}"]`);if(screw){screw.classList.remove("is-covered");screw.classList.add("revealed");screw.setAttribute("aria-label",`Tornillo ${palette[s.color].name}`);}});beep("drop");
+    levels[levelIndex].screws.filter(s=>s.coveredBy===piece.id&&!removed.has(s.id)).forEach(s=>{const screw=screwsLayer.querySelector(`[data-id="${s.id}"]`);if(screw){screw.classList.remove("is-covered");screw.classList.add("revealed");screw.setAttribute("aria-label",`Tornillo ${palette[s.color].name}`);}});beep("drop");updateTutorial();
   }
 
   function checkWin(){
     if(fallen.size!==levels[levelIndex].pieces.length)return false;clearInterval(timerId);celebrate();beep("win");
     if(levelIndex<levels.length-1&&highestUnlocked<levelIndex+1){highestUnlocked=levelIndex+1;saveProgress();renderProgress();}
-    setTimeout(()=>{$("#finalMoves").textContent=moves;$("#finalTime").textContent=formatTime(elapsed);const last=levelIndex===levels.length-1;
-      $("#winTitle").textContent=last?"¡Maestra del Caos Mecánico!":"¡Estructura desarmada!";$("#winText").textContent=last?"Superaste el desafío final: diez estructuras, todos los colores y ni un tornillo fuera de lugar.":`¡Nivel ${levelIndex+1} completado! El nivel ${levelIndex+2} ya está desbloqueado.`;
-      $("#winModal .modal-card").classList.toggle("final-card",last);$("#nextBtn").hidden=last;$("#replayBtn").textContent=last?"Volver al nivel 1":"Repetir nivel";$("#winModal").hidden=false;},650);return true;
+    setTimeout(()=>{$("#finalMoves").textContent=moves;$("#finalTime").textContent=formatTime(elapsed);const last=levelIndex===levels.length-1,tutorial=levels[levelIndex].tutorial;
+      $("#winTitle").textContent=last?"¡Maestra del Caos Mecánico!":tutorial?"¡Ya sabes jugar!":"¡Estructura desarmada!";$("#winText").textContent=last?"Superaste el desafío final: diez estructuras, todos los colores y ni un tornillo fuera de lugar.":tutorial?"Terminaste la práctica. El nivel 1 ya está desbloqueado.":`¡Nivel ${levelIndex} completado! El nivel ${levelIndex+1} ya está desbloqueado.`;
+      $("#winModal .modal-card").classList.toggle("final-card",last);$("#nextBtn").hidden=last;$("#replayBtn").textContent=last?"Volver al tutorial":"Repetir nivel";$("#winModal").hidden=false;},650);return true;
   }
 
   function checkStuck(){
@@ -223,7 +238,16 @@
   function showHint(text,duration){const h=$("#hint");h.textContent=text;h.classList.add("show");clearTimeout(showHint.id);showHint.id=setTimeout(()=>h.classList.remove("show"),duration);}
   function renderProgress(){
     $("#levelDots").replaceChildren(...levels.map((_,i)=>{const d=document.createElement("span");d.className=`level-dot ${i<levelIndex?"done":i===levelIndex?"active":""}`;return d;}));
-    pickerEl.replaceChildren(...levels.map((_,i)=>{const button=document.createElement("button");button.type="button";button.className=`level-choice${i===levelIndex?" current":""}`;button.disabled=i>highestUnlocked;button.innerHTML=i>highestUnlocked?`<span class="lock" aria-hidden="true">🔒</span>`:String(i+1);button.setAttribute("aria-label",i>highestUnlocked?`Nivel ${i+1}, bloqueado`:`Ir al nivel ${i+1}`);button.addEventListener("click",()=>loadLevel(i));return button;}));
+    pickerEl.replaceChildren(...levels.map((level,i)=>{const button=document.createElement("button");button.type="button";button.className=`level-choice${i===levelIndex?" current":""}`;button.disabled=i>highestUnlocked;button.innerHTML=i>highestUnlocked?`<span class="lock" aria-hidden="true">🔒</span>`:level.tutorial?"?":String(i);button.setAttribute("aria-label",i>highestUnlocked?`${level.tutorial?"Tutorial":`Nivel ${i}`}, bloqueado`:`Ir al ${level.tutorial?"tutorial":`nivel ${i}`}`);button.addEventListener("click",()=>loadLevel(i));return button;}));
+  }
+  function updateTutorial(){
+    const panel=$("#tutorialGuide");if(!panel)return;
+    const tutorial=levels[levelIndex]?.tutorial;panel.hidden=!tutorial;if(!tutorial)return;
+    const step=removed.size===0?1:removed.size===1?2:3;panel.dataset.step=step;
+    panel.querySelectorAll("[data-tutorial-step]").forEach(item=>item.classList.toggle("active",Number(item.dataset.tutorialStep)===step));
+    screwsLayer.querySelectorAll(".tutorial-target").forEach(el=>el.classList.remove("tutorial-target"));
+    const target=levels[levelIndex].screws.find(s=>!removed.has(s.id)&&(!s.coveredBy||fallen.has(s.coveredBy)));
+    if(target)screwsLayer.querySelector(`[data-id="${target.id}"]`)?.classList.add("tutorial-target");
   }
   function celebrate(){const c=$("#confetti"),colors=Object.values(palette).map(p=>p.hex);c.replaceChildren(...Array.from({length:42},(_,i)=>{const el=document.createElement("i");el.style.cssText=`left:${Math.random()*100}%;background:${colors[i%colors.length]};--drift:${(Math.random()-.5)*180}px;animation-delay:${Math.random()*.5}s`;return el;}));setTimeout(()=>c.replaceChildren(),2600);}
   function beep(type){if(!soundOn)return;try{audioCtx||=new(window.AudioContext||window.webkitAudioContext)();const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();const cfg={screw:[460,690,.1,"triangle"],land:[650,420,.09,"sine"],box:[520,950,.28,"triangle"],error:[130,90,.13,"square"],drop:[180,70,.18,"sine"],win:[520,880,.5,"triangle"]}[type];osc.type=cfg[3];osc.frequency.setValueAtTime(cfg[0],now);osc.frequency.exponentialRampToValueAtTime(cfg[1],now+cfg[2]);gain.gain.setValueAtTime(.085,now);gain.gain.exponentialRampToValueAtTime(.001,now+cfg[2]);osc.connect(gain).connect(audioCtx.destination);osc.start(now);osc.stop(now+cfg[2]);}catch(_){}}
