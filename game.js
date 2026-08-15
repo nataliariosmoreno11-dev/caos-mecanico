@@ -11,6 +11,19 @@
 
   // capacity define los espacios por caja. Al ocupar el último, la caja se vacía.
   const levels = [
+    // Nivel de entrada: pocas piezas, una sola liberación y espacio suficiente
+    // para que el jugador aprenda la mecánica sin quedar bloqueado.
+    {
+      name:"Fácil", capacity:3, boxColors:["blue","red"],
+      pieces:[
+        {id:"base",shape:"pill",x:155,y:400,w:450,h:115,r:28,color:"orange",screws:["a","b","c"]},
+        {id:"top",shape:"bar",x:305,y:125,w:150,h:330,r:30,color:"green",screws:["d","e"]}
+      ],
+      screws:[
+        {id:"a",x:255,y:458,color:"blue",coveredBy:"top"},{id:"b",x:380,y:458,color:"red",coveredBy:"top"},{id:"c",x:505,y:458,color:"blue"},
+        {id:"d",x:380,y:205,color:"blue"},{id:"e",x:380,y:375,color:"red"}
+      ]
+    },
     {
       capacity:4, boxColors:["blue","red"],
       pieces:[
@@ -63,10 +76,13 @@
     {pieces:9,screws:22,capacity:2,colors:["blue","red","yellow","green","purple"]},
     {pieces:10,screws:24,capacity:2,colors:["blue","red","yellow","green","purple"]},
     {pieces:11,screws:26,capacity:2,colors:["blue","red","yellow","green","purple"]},
-    {pieces:12,screws:28,capacity:2,colors:["blue","red","yellow","green","purple"]}
+    {pieces:12,screws:28,capacity:2,colors:["blue","red","yellow","green","purple"]},
+    // Final difícil: todas las placas, cinco colores y cajas pequeñas. Obliga
+    // a planificar el orden de los tornillos antes de llenar cada caja.
+    {name:"Difícil",pieces:12,screws:30,capacity:2,colors:["blue","red","yellow","green","purple"]}
   ].map(buildAdvancedLevel));
 
-  // Plantillas superpuestas para los niveles 4–10. El orden del arreglo va de
+  // Plantillas superpuestas para los niveles 5–12. El orden del arreglo va de
   // la placa inferior a la superior; coveredBy siempre apunta hacia arriba,
   // formando un grafo dirigido sin ciclos y totalmente determinista.
   function buildAdvancedLevel(spec,advancedIndex){
@@ -97,7 +113,7 @@
         screws.push({id,x:point[0],y:point[1],color:spec.colors[(serial+i+advancedIndex)%spec.colors.length],...(i<spec.pieces-1?{coveredBy:pieces[blockerIndex].id}:{})});
       }
     });
-    return {capacity:spec.capacity,boxColors:spec.colors,pieces,screws};
+    return {name:spec.name,capacity:spec.capacity,boxColors:spec.colors,pieces,screws};
   }
 
   const $=s=>document.querySelector(s);
@@ -154,7 +170,8 @@
     clearInterval(timerId);timerId=null;document.querySelectorAll(".flying-screw").forEach(el=>el.remove());
     const level=levels[index];boxCounts=Object.fromEntries(level.boxColors.map(c=>[c,0]));
     piecesLayer.replaceChildren(...level.pieces.map(makePiece));screwsLayer.replaceChildren(...level.screws.map(makeScrew));renderTrays(level);
-    $("#moves").textContent="0";$("#timer").textContent="00:00";$("#levelLabel").textContent=`Nivel ${index+1} de ${levels.length}`;
+    $("#moves").textContent="0";$("#timer").textContent="00:00";
+    $("#levelLabel").textContent=`Nivel ${index+1} de ${levels.length}${level.name?` · ${level.name}`:""}`;
     $("#winModal").hidden=true;$("#stuckModal").hidden=true;$("#winModal .modal-card").classList.remove("final-card");renderProgress();showHint("Lleva cada tornillo a su caja de color",1500);
   }
 
@@ -197,7 +214,7 @@
     if(fallen.size!==levels[levelIndex].pieces.length)return false;clearInterval(timerId);celebrate();beep("win");
     if(levelIndex<levels.length-1&&highestUnlocked<levelIndex+1){highestUnlocked=levelIndex+1;saveProgress();renderProgress();}
     setTimeout(()=>{$("#finalMoves").textContent=moves;$("#finalTime").textContent=formatTime(elapsed);const last=levelIndex===levels.length-1;
-      $("#winTitle").textContent=last?"¡Maestra del Caos Mecánico!":"¡Estructura desarmada!";$("#winText").textContent=last?"Superaste el desafío final: diez estructuras, todos los colores y ni un tornillo fuera de lugar.":`¡Nivel ${levelIndex+1} completado! El nivel ${levelIndex+2} ya está desbloqueado.`;
+      $("#winTitle").textContent=last?"¡Maestra del Caos Mecánico!":"¡Estructura desarmada!";$("#winText").textContent=last?"Superaste el desafío final: doce estructuras, todos los colores y ni un tornillo fuera de lugar.":`¡Nivel ${levelIndex+1} completado! El nivel ${levelIndex+2} ya está desbloqueado.`;
       $("#winModal .modal-card").classList.toggle("final-card",last);$("#nextBtn").hidden=last;$("#replayBtn").textContent=last?"Volver al nivel 1":"Repetir nivel";$("#winModal").hidden=false;},650);return true;
   }
 
@@ -237,6 +254,6 @@
     const solution=solveLevel(level);if(!solution||solution.length!==level.screws.length)throw new Error(`El nivel ${i+1} no tiene solución`);
     return {level:i+1,pieces:level.pieces.length,screws:level.screws.length,blocked:level.screws.filter(s=>s.coveredBy).length,solution};
   });
-  console.info("Caos Mecánico: 10 niveles validados",validationReport.map(({solution,...summary})=>summary));
+  console.info(`Caos Mecánico: ${levels.length} niveles validados`,validationReport.map(({solution,...summary})=>summary));
   loadLevel(0);
 })();
