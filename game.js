@@ -12,6 +12,7 @@
   // capacity define los espacios por caja. Al ocupar el último, la caja se vacía.
   const levels = [
     {
+      name:"Intermedio · Inicio",
       capacity:4, boxColors:["blue","red"],
       pieces:[
         {id:"base",shape:"pill",x:155,y:395,w:450,h:120,r:28,color:"orange",screws:["a","b"]},
@@ -25,6 +26,7 @@
       ]
     },
     {
+      name:"Intermedio · Estrategia",
       capacity:4, boxColors:["blue","red","yellow"],
       pieces:[
         {id:"base",shape:"pill",x:105,y:430,w:550,h:105,r:27,color:"yellow",screws:["a","b","c"]},
@@ -40,6 +42,7 @@
       ]
     },
     {
+      name:"Intermedio · Cruce",
       capacity:3, boxColors:["blue","red","green","purple"],
       pieces:[
         {id:"base",shape:"pill",x:75,y:455,w:610,h:100,r:28,color:"orange",screws:["a","b","c","d"]},
@@ -57,13 +60,13 @@
       ]
     }
   ].concat([
-    {pieces:6,screws:16,capacity:3,colors:["blue","red","yellow","green"]},
-    {pieces:7,screws:18,capacity:3,colors:["blue","red","yellow","green","purple"]},
-    {pieces:8,screws:20,capacity:3,colors:["blue","red","yellow","green","purple"]},
-    {pieces:9,screws:22,capacity:2,colors:["blue","red","yellow","green","purple"]},
-    {pieces:10,screws:24,capacity:2,colors:["blue","red","yellow","green","purple"]},
-    {pieces:11,screws:26,capacity:2,colors:["blue","red","yellow","green","purple"]},
-    {pieces:12,screws:28,capacity:2,colors:["blue","red","yellow","green","purple"]}
+    {name:"Intermedio · Capas",pieces:6,screws:16,capacity:3,colors:["blue","red","yellow","green"]},
+    {name:"Intermedio · Color",pieces:7,screws:18,capacity:3,colors:["blue","red","yellow","green","purple"]},
+    {name:"Intermedio · Puentes",pieces:8,screws:20,capacity:3,colors:["blue","red","yellow","green","purple"]},
+    {name:"Intermedio · Orden",pieces:9,screws:22,capacity:3,colors:["blue","red","yellow","green","purple"]},
+    {name:"Intermedio · Presión",pieces:10,screws:24,capacity:3,colors:["blue","red","yellow","green","purple"]},
+    {name:"Intermedio · Dominio",pieces:10,screws:26,capacity:3,colors:["blue","red","yellow","green","purple"]},
+    {name:"Intermedio · Final",pieces:10,screws:28,capacity:2,colors:["blue","red","yellow","green","purple"]}
   ].map(buildAdvancedLevel));
 
   // Plantillas superpuestas para los niveles 4–10. El orden del arreglo va de
@@ -154,7 +157,7 @@
     clearInterval(timerId);timerId=null;document.querySelectorAll(".flying-screw").forEach(el=>el.remove());
     const level=levels[index];boxCounts=Object.fromEntries(level.boxColors.map(c=>[c,0]));
     piecesLayer.replaceChildren(...level.pieces.map(makePiece));screwsLayer.replaceChildren(...level.screws.map(makeScrew));renderTrays(level);
-    $("#moves").textContent="0";$("#timer").textContent="00:00";$("#levelLabel").textContent=`Nivel ${index+1} de ${levels.length}`;
+    $("#moves").textContent="0";$("#timer").textContent="00:00";$("#levelLabel").textContent=`Nivel ${index+1} de ${levels.length} · ${level.name||"Intermedio"}`;
     $("#winModal").hidden=true;$("#stuckModal").hidden=true;$("#winModal .modal-card").classList.remove("final-card");renderProgress();showHint("Lleva cada tornillo a su caja de color",1500);
   }
 
