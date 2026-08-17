@@ -22,6 +22,19 @@
         {id:"b",x:380,y:232,color:"blue"}
       ]
     },
+    // Nivel de entrada: pocas piezas, una sola liberación y espacio suficiente
+    // para que el jugador practique después del tutorial sin quedar bloqueado.
+    {
+      name:"Fácil", capacity:3, boxColors:["blue","red"],
+      pieces:[
+        {id:"base",shape:"pill",x:155,y:400,w:450,h:115,r:28,color:"orange",screws:["a","b","c"]},
+        {id:"top",shape:"bar",x:305,y:125,w:150,h:330,r:30,color:"green",screws:["d","e"]}
+      ],
+      screws:[
+        {id:"a",x:255,y:458,color:"blue",coveredBy:"top"},{id:"b",x:380,y:458,color:"red",coveredBy:"top"},{id:"c",x:505,y:458,color:"blue"},
+        {id:"d",x:380,y:205,color:"blue"},{id:"e",x:380,y:375,color:"red"}
+      ]
+    },
     {
       name:"Intermedio · Inicio",
       capacity:4, boxColors:["blue","red"],
@@ -77,10 +90,13 @@
     {name:"Intermedio · Orden",pieces:9,screws:22,capacity:3,colors:["blue","red","yellow","green","purple"]},
     {name:"Intermedio · Presión",pieces:10,screws:24,capacity:3,colors:["blue","red","yellow","green","purple"]},
     {name:"Intermedio · Dominio",pieces:10,screws:26,capacity:3,colors:["blue","red","yellow","green","purple"]},
-    {name:"Intermedio · Final",pieces:10,screws:28,capacity:2,colors:["blue","red","yellow","green","purple"]}
-  ].map(buildAdvancedLevel));
+    {name:"Intermedio · Final",pieces:10,screws:28,capacity:2,colors:["blue","red","yellow","green","purple"]},
+    // Final difícil: todas las placas, cinco colores y cajas pequeñas. Obliga
+    // a planificar el orden de los tornillos antes de llenar cada caja.
+    {name:"Difícil",pieces:12,screws:30,capacity:2,colors:["blue","red","yellow","green","purple"]}
+  ].map(buildAdvancedLevel),[buildExpertLevel()]);
 
-  // Plantillas superpuestas para los niveles 4–10. El orden del arreglo va de
+  // Plantillas superpuestas para los niveles 6–13. El orden del arreglo va de
   // la placa inferior a la superior; coveredBy siempre apunta hacia arriba,
   // formando un grafo dirigido sin ciclos y totalmente determinista.
   function buildAdvancedLevel(spec,advancedIndex){
@@ -111,7 +127,35 @@
         screws.push({id,x:point[0],y:point[1],color:spec.colors[(serial+i+advancedIndex)%spec.colors.length],...(i<spec.pieces-1?{coveredBy:pieces[blockerIndex].id}:{})});
       }
     });
-    return {capacity:spec.capacity,boxColors:spec.colors,pieces,screws};
+    return {name:spec.name,capacity:spec.capacity,boxColors:spec.colors,pieces,screws};
+  }
+
+  // Adaptación del reto experto de Natalia al sistema multnivel. Conserva su
+  // estructura de doce placas, pero limita los tornillos a 30 para que el
+  // validador del juego pueda comprobar una solución completa.
+  function buildExpertLevel(){
+    const templates=[
+      {id:"expertBase",x:55,y:475,w:650,h:88,r:28,rot:0,pts:[[135,520],[300,520],[470,520]]},
+      {id:"spine",x:308,y:45,w:144,h:450,r:31,rot:0,pts:[[380,105],[380,270],[380,440]]},
+      {id:"expertLeft",x:88,y:170,w:145,h:360,r:30,rot:-28,pts:[[145,215],[190,350],[245,465]]},
+      {id:"expertRight",x:527,y:170,w:145,h:360,r:30,rot:28,pts:[[615,215],[570,350],[515,465]]},
+      {id:"lowBridge",x:140,y:365,w:480,h:105,r:29,rot:0,pts:[[215,417],[380,417],[545,417]]},
+      {id:"midBridge",x:165,y:270,w:430,h:105,r:29,rot:0,pts:[[235,322],[380,322],[525,322]]},
+      {id:"leftPost",x:115,y:100,w:125,h:335,r:28,rot:14,pts:[[165,145],[175,265],[190,395]]},
+      {id:"rightPost",x:520,y:100,w:125,h:335,r:28,rot:-14,pts:[[595,145],[585,265],[570,395]]},
+      {id:"upperBridge",x:195,y:180,w:370,h:96,r:27,rot:0,pts:[[255,228],[380,228],[505,228]]},
+      {id:"expertSlash",x:245,y:105,w:120,h:335,r:27,rot:39,pts:[[290,155],[320,280],[350,405]]},
+      {id:"expertBackslash",x:395,y:105,w:120,h:335,r:27,rot:-39,pts:[[470,155],[440,280],[410,405]]},
+      {id:"crown",x:265,y:55,w:230,h:90,r:26,rot:0,pts:[[315,100],[380,100],[445,100]]}
+    ];
+    const plateColors=["orange","green","blue","yellow","purple","red","green","orange","blue","yellow","purple","red"];
+    const screwColors=["green","purple","blue","red","yellow","green","purple","blue","red","yellow","green","purple"];
+    let serial=0;const pieces=templates.map((t,i)=>({...t,color:plateColors[i],screws:[]}));const screws=[];
+    pieces.forEach((piece,i)=>piece.pts.slice(0,i<6?3:2).forEach((point,j)=>{
+      const id=`expert${++serial}`;piece.screws.push(id);
+      screws.push({id,x:point[0],y:point[1],color:screwColors[i],...(i<pieces.length-1&&j>0?{coveredBy:pieces[i+1].id}:{})});
+    }));
+    return {name:"Experto · Natalia",capacity:3,boxColors:["blue","red","yellow","green","purple"],pieces,screws};
   }
 
   const $=s=>document.querySelector(s);
@@ -215,7 +259,7 @@
     if(fallen.size!==levels[levelIndex].pieces.length)return false;clearInterval(timerId);celebrate();beep("win");
     if(levelIndex<levels.length-1&&highestUnlocked<levelIndex+1){highestUnlocked=levelIndex+1;saveProgress();renderProgress();}
     setTimeout(()=>{$("#finalMoves").textContent=moves;$("#finalTime").textContent=formatTime(elapsed);const last=levelIndex===levels.length-1,tutorial=levels[levelIndex].tutorial;
-      $("#winTitle").textContent=last?"¡Maestra del Caos Mecánico!":tutorial?"¡Ya sabes jugar!":"¡Estructura desarmada!";$("#winText").textContent=last?"Superaste el desafío final: diez estructuras, todos los colores y ni un tornillo fuera de lugar.":tutorial?"Terminaste la práctica. El nivel 1 ya está desbloqueado.":`¡Nivel ${levelIndex} completado! El nivel ${levelIndex+1} ya está desbloqueado.`;
+      $("#winTitle").textContent=last?"¡Maestra del Caos Mecánico!":tutorial?"¡Ya sabes jugar!":"¡Estructura desarmada!";$("#winText").textContent=last?"Superaste el desafío final: trece estructuras, todos los colores y ni un tornillo fuera de lugar.":tutorial?"Terminaste la práctica. El nivel 1 ya está desbloqueado.":`¡Nivel ${levelIndex} completado! El nivel ${levelIndex+1} ya está desbloqueado.`;
       $("#winModal .modal-card").classList.toggle("final-card",last);$("#nextBtn").hidden=last;$("#replayBtn").textContent=last?"Volver al tutorial":"Repetir nivel";$("#winModal").hidden=false;},650);return true;
   }
 
@@ -264,6 +308,6 @@
     const solution=solveLevel(level);if(!solution||solution.length!==level.screws.length)throw new Error(`El nivel ${i+1} no tiene solución`);
     return {level:i+1,pieces:level.pieces.length,screws:level.screws.length,blocked:level.screws.filter(s=>s.coveredBy).length,solution};
   });
-  console.info("Caos Mecánico: 10 niveles validados",validationReport.map(({solution,...summary})=>summary));
+  console.info(`Caos Mecánico: ${levels.length} niveles validados`,validationReport.map(({solution,...summary})=>summary));
   loadLevel(0);
 })();
