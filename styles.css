@@ -66,6 +66,7 @@ h1 { margin: 0; font-size: clamp(1.55rem, 4vw, 2.25rem); letter-spacing: -.04em;
 @keyframes pieceFall { 20% { transform:translateY(-8px) rotate(2deg); } 100% { transform:translateY(680px) rotate(28deg); opacity:0; } }
 
 .screw-position { cursor:pointer; outline:none; }
+.screw-hit { fill:transparent; pointer-events:all; }
 .screw { transform-box:fill-box; transform-origin:center; filter:url(#screwShadow); }
 .screw-position:hover .screw-head, .screw-position:focus .screw-head { filter:brightness(1.12); }
 .screw-position.is-covered { opacity:.64; filter:brightness(.78); }
@@ -148,14 +149,15 @@ kbd { padding:1px 3px; color:var(--ink); background:#f1e4bd; border:1px solid #b
 
 @media (max-width: 650px) {
   .game-shell { padding:12px 10px 20px; }
-  .topbar { align-items:flex-start; }
+  .topbar { align-items:center; flex-wrap:wrap; justify-content:center; }
+  .brand { width:100%; justify-content:center; }
   .brand p { display:none; }
   .brand-bolt { width:42px;height:42px;font-size:23px;border-radius:13px; }
-  .hud { gap:5px; flex-wrap:wrap; justify-content:flex-end; }
+  .hud { width:100%; gap:6px; flex-wrap:wrap; justify-content:center; }
   .stat { min-width:66px; padding:5px 7px; border-radius:11px; }
   .stat span { font-size:.49rem; }
   .stat strong { font-size:.94rem; }
-  .icon-btn { width:36px;height:36px;border-radius:11px;font-size:1rem; }
+  .icon-btn { width:44px;height:44px;border-radius:12px;font-size:1.1rem; }
   .board-wrap { border-radius:24px;padding:5px; }
   .board { border-width:3px;border-radius:19px; }
   .tool-trays { gap:5px; padding:9px 2px 5px; }
@@ -177,8 +179,8 @@ kbd { padding:1px 3px; color:var(--ink); background:#f1e4bd; border:1px solid #b
   .level-dots { gap:3px; }
   .level-dot { width:8px;height:8px;border-width:1px; }
   .level-dot.active { width:18px; }
-  .level-picker { gap:3px; margin-bottom:7px; }
-  .level-choice { width:29px;height:27px;border-radius:8px;font-size:.64rem; }
+  .level-picker { max-width:100%; justify-content:flex-start; flex-wrap:nowrap; gap:4px; margin-bottom:7px; padding:4px 1px 7px; overflow-x:auto; scrollbar-width:thin; }
+  .level-choice { flex:0 0 42px; width:42px;height:42px;border-radius:10px;font-size:.72rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

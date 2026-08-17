@@ -187,6 +187,8 @@
     const pos=svgEl("g",{class:`screw-position${s.coveredBy?" is-covered":""}`,"data-id":s.id,tabindex:"0",role:"button","aria-label":`Tornillo ${palette[s.color].name}${s.coveredBy?", bloqueado":""}`});
     pos.setAttribute("transform",`translate(${s.x} ${s.y})`);
     const g=svgEl("g",{class:"screw"});
+    // Área invisible mayor que la cabeza visual para facilitar el toque móvil.
+    g.append(svgEl("circle",{r:40,class:"screw-hit","aria-hidden":"true"}));
     g.append(svgEl("circle",{r:29,class:"screw-head",fill:palette[s.color].hex}));
     g.append(svgEl("circle",{r:20,class:"screw-ring"}));
     g.append(svgEl("line",{x1:-12,y1:-12,x2:12,y2:12,class:"screw-slot"}));g.append(svgEl("line",{x1:12,y1:-12,x2:-12,y2:12,class:"screw-slot"}));pos.append(g);
